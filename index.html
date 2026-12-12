@@ -604,8 +604,7 @@ const SOA_CSS=`.soa{width:8.5in;min-height:11in;background:#fff;color:#000;font:
 function soaFor(id){
   const b=S.bills.find(x=>x.id===id);if(!b)return '';
   const u=unit(b.unitId)||b,p=per(b.period)||newPeriod(b.period),c=C(),pc=calcP(p);
-  let mine=billsOf(b.unitId).filter(x=>x.period<=b.period);
-  {let i=0;while(i<mine.length-1&&status(mine[i])==='nocharge')i++;mine=mine.slice(i)}
+  const mine=billsOf(b.unitId).filter(x=>x.period<=b.period&&(!['paid','nocharge'].includes(status(x))||bal(x)<-0.005));
   const shown=mine.slice(-18);
   const earlier=mine.slice(0,Math.max(mine.length-18,0)).filter(x=>Math.abs(bal(x))>0.005);
   const cd=num(c.cutDay)||10;
@@ -636,6 +635,7 @@ function soaFor(id){
    <tr class="t"><th colspan="8">STATEMENT OF ACCOUNT</th></tr>
    <tr class="h"><th colspan="2">Month Coverage</th><th>Principal Water Consumption</th><th>Admin Fee</th><th>Penalty</th><th>Reconnection Fee</th><th>Credit Balance (Excess Payment)</th><th>TOTAL</th></tr>
    ${eb?`<tr><td colspan="2">Earlier balance</td><td>${A(0)}</td><td>${A(0)}</td><td>${A(0)}</td><td>${A(0)}</td><td>${A(0)}</td><td class="b">${A(eb)}</td></tr>`:''}
+   ${rs.length?'':`<tr><td colspan="8" style="text-align:center;height:.2in">No unpaid bills. Thank you!</td></tr>`}
    ${rs.map(r=>`<tr><td class="d">${esc(fD(r.from))}</td><td class="d">${esc(fD(r.to))}</td>${r.v.map((n,i)=>`<td${i===5?' class="b"':''}>${i===5&&r.tag?`<div style="text-align:center;font-weight:700">${r.tag}</div>`:A(n)}</td>`).join('')}</tr>`).join('')}
    <tr class="due"><td colspan="2" style="padding-left:2px">TOTAL AMOUNT DUE</td><td style="padding-left:.12in">₱</td><td colspan="4"></td><td style="text-align:right">${due<0?'('+money(-due)+')':Math.abs(due)<0.005?'-':money(due)}</td></tr></table>
   <table class="ref"><colgroup><col style="width:1.08in"><col style="width:.82in"><col style="width:.4in"><col style="width:.13in"><col></colgroup>

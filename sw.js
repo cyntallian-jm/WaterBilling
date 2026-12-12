@@ -1,5 +1,5 @@
 // Araro Water Billing — offline support. Bump VERSION when you replace the app files.
-const VERSION = 'araro-water-v2';
+const VERSION = 'araro-water-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
