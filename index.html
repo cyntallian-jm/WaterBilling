@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2e6f8e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Araro Water Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,700&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#56636c,#9db0bb);--panel:light-dark(#e3ecf0,#172630);--line:light-dark(#cbd8df,#2a3d48);--slate:light-dark(#2e6f8e,#72b4d4);--red:light-dark(#e3120b,#ff6157);--band:#2e6f8e;--field:light-dark(#fff,#0c1418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button,input,select{font:inherit;color:inherit}
+input,select{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:1px}
+button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.pri{background:var(--slate);border-color:var(--slate);color:light-dark(#fff,#08141a)}
+.dang{color:var(--red);border-color:var(--red)}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;text-align:start;color:var(--mut);font-weight:600;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:0 0 0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-top:22px}
+.tab{display:inline-block;background:#e3120b;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;margin-bottom:10px}
+.top h1{font-size:clamp(32px,5vw,46px)}
+.top p{margin:6px 0 0;color:#d6e7ef;font-size:15px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:6px 6px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.note{background:var(--panel);padding:10px 14px;border-radius:6px;margin:14px 0 0;font-size:14px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <span class="tab">PMO</span>
+      <h1 id="bname">Araro Water Billing</h1>
+      <p id="bsub">Readings, tenant bills and payment records</p>
+      <p id="storeLine" class="small" style="margin-top:2px;color:#d6e7ef"></p>
+    </div>
+    <nav id="nav">
+      <a href="#billing">Monthly billing</a>
+      <a href="#records">Records</a>
+      <a href="#tenants">Tenants</a>
+      <a href="#settings">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding-top:22px;padding-bottom:60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.bar>label{min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.panel{background:var(--panel);border-radius:8px;padding:16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border-top:2px solid var(--ink);margin:18px 0}
+.figs div{background:var(--bg);padding:12px 14px 10px 0}
+.figs b{display:block;font:600 clamp(24px,3.2vw,32px)/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mut)}
+.figs .red b{color:var(--red)}
+.recon{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:12px 0 0}
+.recon b{font-variant-numeric:tabular-nums}
+.sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin:26px 0 10px}
+.sec h2{font-size:clamp(24px,3vw,30px)}
+td input{min-height:40px;padding:6px 8px;width:7.5em;text-align:end}
+.st{min-height:36px;padding:4px 12px;font-size:13px;border-radius:99px;white-space:nowrap}
+.st-paid{background:var(--slate);border-color:var(--slate);color:light-dark(#fff,#08141a)}
+.st-unpaid{border-color:var(--red);color:var(--red)}
+.st-overdue{background:var(--red);border-color:var(--red);color:#fff}
+.st-partial{border-color:var(--slate);color:var(--slate);border-style:dashed}
+.st-none{border:0;color:var(--mut);font-weight:500;cursor:default;display:inline-block;padding:4px 0}
+.lnk{border:0;background:none;color:var(--slate);text-decoration:underline;padding:4px 6px;min-height:36px}
+.err{color:var(--red);font-size:13px}
+.empty{padding:40px 20px;text-align:center;background:var(--panel);border-radius:8px}
+.empty h3{font-size:26px;margin-bottom:8px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.row-sel{background:var(--panel)}
+.trow{cursor:pointer}
+label.btnlike{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:16px;color:var(--ink)}
+label.btnlike.pri{background:var(--slate);border-color:var(--slate);color:light-dark(#fff,#08141a)}
+label.btnlike:focus-within{outline:3px solid var(--slate)}
+@media print{body.printing-soa>*:not(#soa){display:none!important}body.printing-soa{background:#fff}body.printing-soa #soa{position:static;display:block;padding:0;background:none;overflow:visible}body.printing-soa .soatools{display:none}body.printing-soa .soawrap{width:auto}body.printing-soa .paper{box-shadow:none;border-radius:0;overflow:visible}body.printing-soa .soa{min-height:0;padding-top:.4in;padding-bottom:0;zoom:.92}@page{size:letter;margin:0}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;font-size:14px;display:none;z-index:50;max-width:90vw}
+</style>
+<main class="wrap">
+  <div id="loadnote" class="note">Opening your records…</div>
+  <div id="importCard"></div>
+
+  <section id="v-billing" hidden>
+    <div class="bar">
+      <label>Billing month<select id="selMonth"></select></label>
+      <button id="btnNew">New billing month</button>
+      <span id="unsaved" class="small mut"></span>
+    </div>
+    <div id="billBody"></div>
+  </section>
+
+  <section id="v-records" hidden>
+    <div class="bar">
+      <label>Month<select id="fMonth"></select></label>
+      <label>Status<select id="fStatus"><option value="">All</option><option value="unpaid">Unpaid (incl. overdue)</option><option value="overdue">Overdue only</option><option value="partial">Partially paid</option><option value="paid">Paid</option></select></label>
+      <label style="flex:1">Search unit or owner<input id="fText" type="search" placeholder="e.g. 1C or Pido"></label>
+      <button id="btnCsv">Download CSV</button>
+    </div>
+    <div id="recBody"></div>
+  </section>
+
+  <section id="v-tenants" hidden>
+    <div class="bar">
+      <label>Show<select id="tFilter"><option value="">All active units</option><option value="unpaid">With unpaid bills</option><option value="clear">Fully paid</option><option value="inactive">Inactive / vacated</option></select></label>
+      <button class="pri" id="btnAddT">Add tenant / unit</button>
+    </div>
+    <div id="tenBody"></div>
+    <div id="tenDetail"></div>
+  </section>
+
+  <section id="v-settings" hidden>
+    <div id="setBody"></div>
+  </section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.5);display:flex;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:40}
+.ov[hidden]{display:none}
+.box{background:var(--bg);border-radius:10px;padding:20px;width:min(560px,100%);margin:auto 0}
+.box h3{font-size:26px;margin-bottom:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 16px;font-size:15px;margin:10px 0}
+.kv span:nth-child(even){text-align:end;font-variant-numeric:tabular-nums}
+.soawrap{width:min(860px,100%);margin:auto 0}
+.soatools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:10px}
+.soatools button:not(.pri){background:var(--bg)}
+.paper{background:#fff;color:#000;border-radius:2px;overflow-x:auto;box-shadow:0 2px 12px rgb(0 0 0/.25)}
+.soawrap{width:min(8.5in,100%)}
+</style>
+<div id="dlg" class="ov" hidden><div class="box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
+<div id="soa" class="ov" hidden><div class="soawrap"><div class="soatools"><button id="soaPrint" class="pri">Print or save as PDF</button><button id="soaDl">Download SOA file</button><button id="soaClose">Close</button></div><div class="paper" id="soaPaper"></div></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const DEF={name:'Araro Water Billing',company:'',address:'',adminFee:100,minM3:5,penaltyDay:10,cutDay:10,billedOffset:4,dueOffset:12,bank:'',acctName:'',acctNo:'',devEmail:'',pmoEmail:'',preparedBy:'',office:''};
+const S={cfg:{...DEF},units:[],periods:[],bills:[],got:new Set()};
+let unsubs=[],saveState='',saveErr='';
+let db=null,view='billing',curPid=null,draft=null,dirty=false,selT=null,soaHtml='',soaName='';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((+n+Number.EPSILON)*100)/100;
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const has=v=>v!==''&&v!=null&&isFinite(parseFloat(v));
+const money=n=>(+n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const peso=n=>Math.abs(n)<0.005?'₱ -':(n<0?'-₱ ':'₱ ')+money(Math.abs(n));
+const m3=n=>(+n).toLocaleString('en-PH',{maximumFractionDigits:2});
+const pd=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d||1)};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
+const fD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'short'})+'-'+String(d.getDate()).padStart(2,'0')+'-'+d.getFullYear():''};
+const fLong=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):''};
+const mLab=pid=>{const d=pd(pid+'-01');return d.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+const addM=(pid,k)=>{const d=pd(pid+'-01');d.setMonth(d.getMonth()+k);return ymd(d).slice(0,7)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
+const C=()=>S.cfg;
+const per=pid=>S.periods.find(p=>p.id===pid);
+const unit=id=>S.units.find(u=>u.id===id);
+const bill=(pid,uid)=>S.bills.find(b=>b.period===pid&&b.unitId===uid);
+const billsOf=uid=>S.bills.filter(b=>b.unitId===uid).sort((a,b)=>a.period<b.period?-1:1);
+
+/* ---- money logic ---- */
+function calcP(p,tenCons){
+  const bulkCons=num(p.bulkPresent)-num(p.bulkPrevious);
+  const rate=bulkCons>0?num(p.bulkBill)/bulkCons:0;
+  const auto=!has(p.devCons);
+  const dev=auto?(tenCons!=null?Math.max(r2(bulkCons-tenCons),0):0):num(p.devCons),devShare=r2(dev*rate);
+  return {bulkCons,rate,dev,auto,devShare,remCons:bulkCons-dev,remBill:r2(num(p.bulkBill)-devShare)};
+}
+const billableOf=cons=>cons<=0&&C().zeroNoCharge!==false?0:Math.max(cons,num(C().minM3));
+const base=b=>num(b.principal)+num(b.admin)+num(b.recon);
+function penalty(b,asOf){
+  if(b.penaltyFixed!=null&&b.penaltyFixed!=='')return num(b.penaltyFixed);
+  const p=per(b.period);if(!p||!p.dueDate)return 0;
+  if(base(b)-num(b.amountPaid)<=0.005)return 0;
+  const days=Math.floor((pd(asOf||today())-pd(p.dueDate))/864e5);
+  return days>0?days*num(C().penaltyDay):0;
+}
+const total=(b,asOf)=>r2(base(b)+penalty(b,asOf));
+const bal=b=>r2(total(b)-num(b.amountPaid));
+function status(b){
+  const paid=num(b.amountPaid),bl=bal(b);
+  if(paid<=0&&total(b)<=0.005)return 'nocharge';
+  if(paid>0&&bl<=0.005)return 'paid';
+  const p=per(b.period),od=p&&p.dueDate&&today()>p.dueDate;
+  if(paid>0)return od?'overdue':'partial';
+  return od?'overdue':'unpaid';
+}
+const stLabel={nocharge:'No charge',paid:'Paid',unpaid:'Unpaid',overdue:'Overdue',partial:'Partial'};
+function stBtn(b){
+  if(!b)return '<span class="st st-none">Not saved</span>';
+  const s=status(b);if(s==='nocharge')return '<span class="st st-none">No charge</span>';let t=stLabel[s];
+  if(s==='overdue'&&num(b.amountPaid)>0)t='Overdue · partial';
+  return `<button class="st st-${s}" data-act="pay" data-id="${esc(b.id)}" aria-label="${t}: record or edit payment">${t}</button>`;
+}
+function unpaidStreak(uid){
+  let n=0;for(const b of billsOf(uid).reverse()){if(status(b)==='paid')break;if(status(b)==='overdue')n++;}
+  return n;
+}
+
+/* ---- routing ---- */
+function route(){
+  const h=location.hash.slice(1);view=['billing','records','tenants','settings'].includes(h)?h:'billing';
+  for(const v of ['billing','records','tenants','settings'])$('#v-'+v).hidden=v!==view;
+  for(const a of document.querySelectorAll('#nav a')){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  render();
+}
+
+/* ---- Excel workbook import ---- */
+function renderEmptyImport(){
+  const el=$('#importCard');
+  if(!db||S.bills.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="panel" style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><b>Start by importing your billing workbook.</b><div class="small mut">Pick your Excel file (the one with UNIT OWNERS and the month sheets). Units, readings and bills are read from it.</div></div><label class="btnlike pri">Import Excel workbook<input type="file" id="xlsxIn" accept=".xlsx,.xls" hidden></label></div>`;
+}
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let xlsxP=null;
+const loadXlsx=()=>xlsxP||(xlsxP=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src=XLSX_URL;s.onload=()=>res(window.XLSX);s.onerror=()=>{xlsxP=null;rej(new Error('Could not load the Excel reader. Connect to the internet once and try again.'))};document.head.appendChild(s)}));
+const MONTHS={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,SEPT:9,OCT:10,NOV:11,DEC:12};
+function parseWorkbook(X,wb){
+  const clean=s=>s==null?'':String(s).replace(/\s+/g,' ').trim();
+  const sheet=n=>wb.Sheets[n];
+  const cell=(ws,r,c)=>{const x=ws[X.utils.encode_cell({r,c})];return x?x.v:undefined};
+  const rng=ws=>X.utils.decode_range(ws['!ref']||'A1:A1');
+  const serial=v=>{if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}if(v instanceof Date)return ymd(v);if(typeof v==='string'){const d=new Date(v);if(!isNaN(d))return ymd(d)}return ''};
+  const isNum=v=>typeof v==='number'&&isFinite(v);
+  const uid=c=>'u-'+c.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+  const notes=[];
+  function header(ws){const R=rng(ws),h={};for(let c=0;c<=R.e.c;c++){const t=clean(cell(ws,0,c)).toUpperCase();if(t&&!(t in h))h[t]=c}return h}
+  const col=(h,...names)=>{for(const n of names)for(const k in h)if(k===n||k.startsWith(n))return h[k];return -1};
+  function details(ws,h){
+    const dc=col(h,'DESCRIPTION');if(dc<0)return null;const out={};
+    for(let r=1;r<=25;r++){const lab=cell(ws,r,dc),val=cell(ws,r,dc+1);const t=clean(lab).toUpperCase();
+      if(t==='DATE OF READING')out.read=serial(val);else if(t==='DATE BILLED')out.billed=serial(val);
+      else if(isNum(lab)&&isNum(val)&&!out.start){out.start=serial(lab);out.end=serial(val)}
+      else if(t==='BULK METER TOTAL BILL')out.bill=val;else if(t==='PRESENT READING')out.bp=val;else if(t==='PREVIOUS READING')out.bv=val;
+      else if(t==='DEVELOPER CONSUMPTION')out.dev=val;}
+    return out;
+  }
+  // units from UNIT OWNERS
+  const units={},order=[];let uoName=wb.SheetNames.find(n=>clean(n).toUpperCase()==='UNIT OWNERS');
+  if(uoName){const ws=sheet(uoName),h=header(ws),R=rng(ws);
+    const cId=col(h,'OWNER ID','NO'),cB=col(h,'BSN'),cU=col(h,'UNIT NO'),cO=col(h,'UNIT OWNER'),cE=col(h,'EMAIL');
+    for(let r=1;r<=R.e.r;r++){const code=clean(cell(ws,r,cU)).toUpperCase();if(!code||!isNum(cell(ws,r,cId)))continue;
+      const m=/-(\d+)$/.exec(clean(cell(ws,r,cB)));const owner=clean(cell(ws,r,cO));
+      units[code]={id:uid(code),no:cell(ws,r,cId),unit:code,owner,email:clean(cell(ws,r,cE)).replace(/ ,/g,','),active:!!owner,soaSeq:m?+m[1]:'',ownerId:''};order.push(code)}}
+  // month sheets (+ UNIT OWNERS as its own month)
+  const months=[];
+  for(const n of wb.SheetNames){const key=clean(n).toUpperCase().replace(/\.$/,'');const isUO=n===uoName;if(!(key in MONTHS)&&!isUO)continue;
+    const ws=sheet(n),h=header(ws),d=details(ws,h);if(!d||!d.read||!isNum(d.bill)||!isNum(d.bp)||!isNum(d.bv)){notes.push(`${n}: skipped (missing bulk meter details)`);continue}
+    const pid=d.read.slice(0,7);
+    if(!isUO&&+pid.slice(5)!==MONTHS[key]){notes.push(`${n}: skipped — its date of reading is ${fD(d.read)}, so it looks like a copy of another month`);continue}
+    months.push({n,ws,h,d,pid,isUO})}
+  const byPid={};for(const m of months){if(byPid[m.pid]&&!byPid[m.pid].isUO){notes.push(`${m.n}: skipped (${mLab(m.pid)} already read from ${byPid[m.pid].n})`);continue}byPid[m.pid]=m}
+  const pids=Object.keys(byPid).sort();if(!pids.length)throw new Error('No month sheets with bulk meter details were found in this workbook.');
+  const latest=pids[pids.length-1],periods=[],bills=[];
+  const adm=num(C().adminFee),min=num(C().minM3);
+  for(const pid of pids){const m=byPid[pid],ws=m.ws,h=m.h,d=m.d,R=rng(ws);
+    const rate=d.bill/(d.bp-d.bv);
+    let start=d.start||'';if(start&&start>=d.read){start=''}
+    if(!start||start.slice(0,7)<addM(pid,-1)){const e=pd(d.end||d.read);start=ymd(new Date(e.getFullYear(),e.getMonth()-1,e.getDate()));}
+    const bdue=new Date(pd(d.billed||d.read));bdue.setDate(bdue.getDate()+8);
+    periods.push({id:pid,month:pid,start,end:d.end||d.read,readingDate:d.read,billedDate:d.billed||d.read,dueDate:ymd(bdue),bulkBill:d.bill,bulkPresent:d.bp,bulkPrevious:d.bv,devCons:isNum(d.dev)&&d.dev>=0?d.dev:'',method:'reading',rate});
+    const cU=col(h,'UNIT NO'),cO=col(h,'UNIT OWNER'),cP=col(h,'PRESENT READING'),cV=col(h,'PREVIOUS READING'),cPen=col(h,'PENALTY');
+    for(let r=1;r<=R.e.r;r++){const code=clean(cell(ws,r,cU)).toUpperCase();if(!code)continue;let pr=cell(ws,r,cP),pv=cell(ws,r,cV);
+      if(!isNum(pr))continue;const u=units[code];if(!u){if(clean(cell(ws,r,cO)))notes.push(`${m.n}: unit ${code} is not in UNIT OWNERS, skipped`);continue}
+      if(!isNum(pv))pv=pr;let c=pr-pv;if(c<0&&pv>=9000)c=pr+10**String(Math.trunc(pv)).length-pv;
+      const b=c<=0?0:Math.max(c,min),pri=r2(b*rate),ad=b>0?adm:0,paid=pid!==latest;
+      const pen=cPen>=0?cell(ws,r,cPen):undefined;
+      bills.push({id:pid+'_'+u.id,period:pid,unitId:u.id,no:u.no,unit:code,owner:clean(cell(ws,r,cO))||u.owner,present:pr,previous:pv,cons:c,billable:b,rate,principal:pri,admin:ad,recon:0,
+        amountPaid:paid?r2(pri+ad):0,paidDate:'',orNo:paid&&b>0?'Imported (assumed paid)':'',penaltyFixed:!paid?(isNum(pen)&&pen>0?pen:null):0});}}
+  // settings from SOA sheet
+  const cfg={};const soaN=wb.SheetNames.find(n=>clean(n).toUpperCase()==='SOA');
+  if(soaN){const ws=sheet(soaN),R=rng(ws);const right=(r,c)=>{for(let k=c+1;k<=c+6;k++){const v=clean(cell(ws,r,k));if(v)return v}return ''};
+    for(let r=0;r<=Math.min(R.e.r,120);r++)for(let c=0;c<=Math.min(R.e.c,14);c++){const t=clean(cell(ws,r,c));if(!t)continue;const T=t.toUpperCase();
+      if(r<6&&!cfg.address&&/\b(ST\.|CITY|BARANGAY)\b/.test(T))cfg.address=t;
+      else if(T==='BANK NAME:')cfg.bank=right(r,c);else if(T==='ACCOUNT NAME:')cfg.acctName=right(r,c);else if(T==='ACCOUNT NO.:')cfg.acctNo=right(r,c);
+      else if(T==='PMO EMAIL ADDRESS:')cfg.pmoEmail=right(r,c);
+      else if(/^(.+) EMAIL ADDRESS:$/.test(T)){cfg.shortName=t.replace(/ Email Address:$/i,'').trim();cfg.devEmail=right(r,c)}
+      else if(T==='PREPARED BY:'){for(let k=r+1;k<=r+5;k++){const v=clean(cell(ws,k,c));if(v){cfg.preparedBy=v;break}}}
+      else if(/^NOTE: PROCEED/.test(T))cfg.office=t.replace(/^NOTE:\s*/i,'');
+      else if(/^LATE PAYMENTS SHALL HAVE A PENALTY OF P(\d+)/.test(T.replace(/^\d+\.\s*/,'')))cfg.penaltyDay=+/P(\d+)/.exec(T)[1];}
+    if(cfg.acctName&&!C().company)cfg.company=cfg.acctName;}
+  return {units:order.map(c=>units[c]),periods,bills,cfg,notes,latest,pids};
+}
+let pendingImport=null;
+async function importXlsx(file){
+  try{
+    toast('Reading '+file.name+'…');const X=await loadXlsx();
+    const wb=X.read(await file.arrayBuffer(),{type:'array'});const r=parseWorkbook(X,wb);pendingImport=r;
+    const have=new Set([...S.periods.map(p=>p.id)]);
+    $('#dlgBox').innerHTML=`<h3>Import ${esc(file.name)}</h3>
+    <div class="kv"><span>Units</span><span>${r.units.length}</span><span>Months found</span><span>${r.pids.map(mLab).map(esc).join(', ')}</span><span>Bills</span><span>${r.bills.length}</span></div>
+    ${r.notes.length?`<p class="small" style="color:var(--red)">${r.notes.map(esc).join('<br>')}</p>`:''}
+    <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="imPaid" checked style="width:22px;min-height:22px"> Mark months before ${esc(mLab(r.latest))} as paid</label>
+    ${Object.keys(r.cfg).length?`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin-top:8px"><input type="checkbox" id="imCfg" checked style="width:22px;min-height:22px"> Use the bank details, emails and "Prepared by" from the SOA sheet</label>`:''}
+    <p class="small mut">Units, months and bills already in the app are kept, not overwritten.${[...have].some(x=>r.pids.includes(x))?' Some of these months are already in the app.':''}</p>
+    <div class="acts"><button data-act="close">Cancel</button><button class="pri" data-act="doimport">Import</button></div>`;openDlg();
+  }catch(e){toast(e.message||String(e))}
+}
+async function doImport(){
+  const r=pendingImport;if(!r)return;pendingImport=null;const paidAll=$('#imPaid').checked,useCfg=$('#imCfg')?.checked;closeDlg();
+  const have=new Set([...S.units.map(x=>'units/'+x.id),...S.periods.map(x=>'periods/'+x.id),...S.bills.map(x=>'bills/'+x.id)]);
+  let n=0;
+  if(useCfg)await db.doc('config/main').set({...C(),...r.cfg});
+  for(const u of r.units){const{id,...b}=u;if(!have.has('units/'+id)){await db.doc('units/'+id).set(b);n++}}
+  for(const p of r.periods){const{id,...b}=p;if(!have.has('periods/'+id)){await db.doc('periods/'+id).set(b);n++}}
+  for(const x of r.bills){const{id,...b}=x;if(have.has('bills/'+id))continue;if(!paidAll&&b.period!==r.latest){b.amountPaid=0;b.orNo='';b.penaltyFixed=null}await db.doc('bills/'+id).set(b);n++}
+  curPid=null;draft=null;toast(`Imported ${n} records.`);render();
+}
+
+function render(){
+  renderEmptyImport();
+  $('#bname').textContent=C().name||'Araro Water Billing';
+  $('#bsub').textContent=C().address||'Readings, tenant bills and payment records';
+  if(view==='billing')renderBilling();
+  if(view==='records')renderRecords();
+  if(view==='tenants')renderTenants();
+  if(view==='settings')renderSettings();
+}
+
+/* ---- billing ---- */
+function newPeriod(pid){
+  const c=C(),[y,m]=pid.split('-').map(Number),cd=num(c.cutDay)||10;
+  const end=new Date(y,m-1,cd),start=new Date(y,m-2,cd);
+  const off=k=>{const d=new Date(end);d.setDate(d.getDate()+num(k));return ymd(d)};
+  const prev=[...S.periods].filter(p=>p.id<pid).sort((a,b)=>a.id<b.id?1:-1)[0];
+  return {id:pid,start:ymd(start),end:ymd(end),readingDate:ymd(end),billedDate:off(c.billedOffset),dueDate:off(c.dueOffset),bulkBill:'',bulkPresent:'',bulkPrevious:prev?prev.bulkPresent:'',devCons:'',method:'reading'};
+}
+function prevReading(uid,pid){
+  const b=billsOf(uid).filter(b=>b.period<pid).pop();return b?b.present:'';
+}
+function rowsUnits(pid){
+  return S.units.filter(u=>u.active!==false||bill(pid,u.id)).sort((a,b)=>num(a.no)-num(b.no));
+}
+function loadDraft(pid){
+  const p=per(pid)||newPeriod(pid),r={};
+  for(const u of rowsUnits(pid)){const b=bill(pid,u.id);r[u.id]={present:b?String(b.present):'',previous:b?String(b.previous):String(prevReading(u.id,pid)??'')}}
+  draft={p:{...p},r};dirty=!per(pid);
+}
+function calcRows(){
+  const us=rowsUnits(draft.p.id);
+  const rows=us.map(u=>{const r=draft.r[u.id]||{present:'',previous:''};const ok=has(r.present);
+    let cons=ok?r2(num(r.present)-num(r.previous)):null;
+    if(ok&&cons<0&&num(r.previous)>=9000)cons=r2(num(r.present)+10**String(Math.trunc(num(r.previous))).length-num(r.previous));
+    return {u,r,ok,cons,billable:ok?billableOf(cons):0,bad:ok&&cons<0}});
+  const n=rows.filter(x=>x.ok).length,eq=draft.p.method==='equal';
+  const c=calcP(draft.p,rows.reduce((s,x)=>s+(x.ok&&x.cons>0?x.cons:0),0));
+  for(const x of rows){if(!x.ok){x.principal=0;x.admin=0;continue}
+    x.principal=eq?(n?r2(c.remBill/n):0):r2(x.billable*c.rate);
+    x.admin=eq||x.billable>0?num(C().adminFee):0;
+    x.amount=r2(x.principal+x.admin);}
+  return {c,rows,n};
+}
+const PF=[['bulkBill','Bulk meter total bill (₱)','number'],['bulkPresent','Bulk present reading (m³)','number'],['bulkPrevious','Bulk previous reading (m³)','number'],['devCons','Developer consumption (m³) · blank = remainder','number'],['start','Period from','date'],['end','Period to','date'],['readingDate','Date of reading','date'],['billedDate','Date billed','date'],['dueDate','Due date','date']];
+function renderBilling(){
+  const sel=$('#selMonth');
+  const ids=[...new Set([...S.periods.map(p=>p.id),...(curPid?[curPid]:[])])].sort().reverse();
+  if(!curPid&&ids.length)curPid=ids[0];
+  sel.innerHTML=ids.length?ids.map(id=>`<option value="${esc(id)}"${id===curPid?' selected':''}>${esc(mLab(id))}${per(id)?'':' (not saved)'}</option>`).join(''):'<option>No months yet</option>';
+  const body=$('#billBody');
+  if(!S.units.length){body.innerHTML=`<div class="empty"><h3>Add your tenants first</h3><p class="mut">List each unit with its NO, unit number, owner and email. Then come back here to enter readings.</p><p><a href="#tenants">Go to Tenants</a></p></div>`;return}
+  if(!curPid){body.innerHTML=`<div class="empty"><h3>Start a billing month</h3><p class="mut">Enter the bulk meter bill, the developer's consumption and each unit's reading.</p><button class="pri" data-act="newmonth">Start ${esc(mLab(today().slice(0,7)))}</button></div>`;return}
+  if(!draft||draft.p.id!==curPid)loadDraft(curPid);
+  if(dirty&&body.dataset.pid===curPid){patchBilling();return}
+  body.dataset.pid=curPid;
+  const p=draft.p;
+  body.innerHTML=`
+  <div class="panel">
+    <div class="grid">${PF.map(([k,l,t])=>`<label>${l}<input id="p-${k}" data-pk="${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(p[k]??'')}"></label>`).join('')}
+      <label>How tenants are charged<select id="p-method" data-pk="method"><option value="reading"${p.method!=='equal'?' selected':''}>By own meter reading × rate</option><option value="equal"${p.method==='equal'?' selected':''}>Remaining bill split equally</option></select></label>
+    </div>
+    <div class="recon" id="recon"></div>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="sec"><h2>Unit readings for ${esc(mLab(curPid))}</h2><div><button class="pri" id="btnSave" data-act="save">Save readings and bills</button></div></div>
+  <div class="scroll"><table class="stack" id="btab"><thead><tr><th>NO</th><th>UNIT NO.</th><th>UNIT OWNER</th><th class="n">Present reading</th><th class="n">Previous reading</th><th class="n">Total consumption</th><th class="n">Amount due</th><th>Status</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="small mut">Amount due = water charge + admin fee of ${peso(num(C().adminFee))}. Minimum charge is ${m3(C().minM3)} m³. Penalties of ${peso(num(C().penaltyDay))}/day are added automatically after the due date until paid.</p>`;
+  const {rows}=calcRows();
+  body.querySelector('tbody').innerHTML=rows.map(x=>`<tr><td>${esc(x.u.no)}</td><td><b>${esc(x.u.unit)}</b></td><td>${x.u.owner?esc(x.u.owner):'<span class="mut">(vacant)</span>'}</td>
+    <td class="n"><input data-u="${esc(x.u.id)}" data-k="present" type="number" step="any" inputmode="decimal" aria-label="Present reading ${esc(x.u.unit)}" value="${esc(x.r.present)}"></td>
+    <td class="n"><input data-u="${esc(x.u.id)}" data-k="previous" type="number" step="any" inputmode="decimal" aria-label="Previous reading ${esc(x.u.unit)}" value="${esc(x.r.previous)}"></td>
+    <td class="n" data-cons="${esc(x.u.id)}"></td><td class="n" data-amt="${esc(x.u.id)}"></td>
+    <td data-st="${esc(x.u.id)}"></td><td data-soa="${esc(x.u.id)}"></td></tr>`).join('');
+  patchBilling();
+}
+function patchBilling(){
+  const {c,rows,n}=calcRows(),p=draft.p;
+  $('#unsaved').textContent=dirty?'Unsaved changes':'';
+  const tenRaw=rows.reduce((s,x)=>s+(x.ok&&x.cons>0?x.cons:0),0),tenCons=rows.reduce((s,x)=>s+x.billable,0),tenBill=rows.reduce((s,x)=>s+(x.ok?x.principal:0),0);
+  const gap=r2(c.remCons-tenRaw);
+  $('#recon').innerHTML=`<span>Bulk consumption <b>${m3(c.bulkCons)} m³</b></span><span>Rate per m³ <b>${peso(c.rate)}</b></span><span>Developer share${c.auto?' (remainder)':''} <b>${m3(c.dev)} m³ · ${peso(c.devShare)}</b></span><span>Remaining for tenants <b>${m3(c.remCons)} m³ · ${peso(c.remBill)}</b></span><span>Tenants' meters <b>${m3(tenRaw)} m³</b> (billed ${m3(tenCons)} m³ · ${peso(tenBill)})</span>${has(p.bulkPresent)&&n&&!c.auto?`<span>Unaccounted (common use / loss) <b style="color:${Math.abs(gap)>0.005?'var(--red)':'inherit'}">${m3(gap)} m³</b></span>`:''}`;
+  for(const x of rows){
+    const cc=document.querySelector(`[data-cons="${CSS.escape(x.u.id)}"]`);if(!cc)continue;
+    cc.innerHTML=x.ok?(x.bad?'<span class="err">Present is lower than previous</span>':`${m3(x.cons)} m³${x.billable!==x.cons?`<div class="small mut">${x.billable?'billed as '+m3(x.billable)+' m³':'no charge'}</div>`:''}`):'<span class="mut">—</span>';
+    document.querySelector(`[data-amt="${CSS.escape(x.u.id)}"]`).textContent=x.ok?peso(x.amount):'—';
+    const b=bill(p.id,x.u.id);
+    document.querySelector(`[data-st="${CSS.escape(x.u.id)}"]`).innerHTML=stBtn(b);
+    document.querySelector(`[data-soa="${CSS.escape(x.u.id)}"]`).innerHTML=b?`<button class="lnk" data-act="soa" data-id="${esc(b.id)}">SOA</button>`:'';
+  }
+  const bs=S.bills.filter(b=>b.period===p.id);
+  const billed=bs.reduce((s,b)=>s+total(b),0),coll=bs.reduce((s,b)=>s+Math.min(num(b.amountPaid),total(b)),0);
+  const un=bs.filter(b=>status(b)!=='paid');
+  $('#figs').innerHTML=`<div><b>${peso(c.rate)}</b><span>Rate per m³ this month</span></div><div><b>${peso(billed)}</b><span>Billed to ${bs.length} unit${bs.length===1?'':'s'} (saved)</span></div><div><b>${peso(coll)}</b><span>Collected</span></div><div class="${un.length?'red':''}"><b>${un.length}</b><span>Unit${un.length===1?'':'s'} still unpaid · ${peso(un.reduce((s,b)=>s+Math.max(bal(b),0),0))}</span></div>`;
+  const tf=document.querySelector('#btab tfoot');
+  if(tf)tf.innerHTML=`<tr><td colspan="5">Total of ${n} unit${n===1?'':'s'} with readings</td><td class="n">${m3(tenCons)} m³</td><td class="n">${peso(rows.reduce((s,x)=>s+(x.ok?x.amount:0),0))}</td><td colspan="2"></td></tr>`;
+}
+async function saveBilling(){
+  if(!db)return toast('Saving is not available in this view.');
+  const {c,rows}=calcRows(),p=draft.p;
+  if(rows.some(x=>x.bad))return toast('Fix readings where present is lower than previous.');
+  if(!has(p.bulkBill)||c.bulkCons<=0)return toast('Enter the bulk bill and bulk meter readings first.');
+  const btn=$('#btnSave');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const pdoc={};for(const[k]of PF)pdoc[k]=['bulkBill','bulkPresent','bulkPrevious','devCons'].includes(k)?(has(p[k])?num(p[k]):(k==='devCons'?'':0)):(p[k]||'');
+    pdoc.method=p.method==='equal'?'equal':'reading';pdoc.rate=c.rate;pdoc.month=p.id;
+    await db.doc('periods/'+p.id).set(pdoc);
+    for(const x of rows){if(!x.ok)continue;
+      const id=p.id+'_'+x.u.id,f={period:p.id,unitId:x.u.id,no:x.u.no,unit:x.u.unit,owner:x.u.owner,present:num(x.r.present),previous:num(x.r.previous),cons:x.cons,billable:x.billable,rate:c.rate,principal:x.principal,admin:x.admin};
+      const ex=bill(p.id,x.u.id);
+      if(ex)await db.doc('bills/'+id).update(f);
+      else await db.doc('bills/'+id).set({...f,recon:0,amountPaid:0,paidDate:'',orNo:'',penaltyFixed:null});
+    }
+    dirty=false;toast('Saved '+mLab(p.id)+' readings and bills.');$('#billBody').dataset.pid='';
+  }catch(e){toast(e&&e.code==='invalid_argument'?'You have view-only access, so changes were not saved.':'Could not save: '+(e&&e.message||e))}
+  btn.disabled=false;btn.textContent='Save readings and bills';render();
+}
+
+/* ---- payments ---- */
+function openPay(id){
+  const b=S.bills.find(x=>x.id===id);if(!b)return;
+  const p=per(b.period),paid=num(b.amountPaid),pen=penalty(b,today());
+  $('#dlgBox').innerHTML=`<h3>Payment · ${esc(b.unit)}</h3><p class="mut small" style="margin:0">${esc(b.owner)} · ${esc(mLab(b.period))} bill${p?` · due ${esc(fD(p.dueDate))}`:''}</p>
+  <div class="kv"><span>Water consumption (${m3(b.cons)} m³)</span><span>${peso(num(b.principal))}</span><span>Admin fee</span><span>${peso(num(b.admin))}</span><span>Already paid</span><span>${peso(paid)}</span></div>
+  <div class="grid">
+    <label>Penalty (₱)<input id="y-pen" type="number" step="any" inputmode="decimal" value="${r2(pen)}"></label>
+    <label>Reconnection fee (₱)<input id="y-rec" type="number" step="any" inputmode="decimal" value="${num(b.recon)}"></label>
+    <label>Amount received now (₱)<input id="y-amt" type="number" step="any" inputmode="decimal" value="${Math.max(r2(base(b)+pen-paid),0)}"></label>
+    <label>Date paid<input id="y-date" type="date" value="${esc(b.paidDate||today())}"></label>
+    <label style="grid-column:1/-1">OR / reference no.<input id="y-or" value="${esc(b.orNo||'')}"></label>
+  </div>
+  <p class="small mut" id="y-sum"></p>
+  <div class="acts">${paid>0?'<button class="dang" data-act="unpay" data-id="'+esc(b.id)+'">Mark as unpaid</button>':''}<button data-act="close">Cancel</button><button class="pri" data-act="savepay" data-id="${esc(b.id)}">Record payment</button></div>`;
+  const sum=()=>{const t=r2(base({...b,recon:num($('#y-rec').value)})+num($('#y-pen').value)),after=r2(t-paid-num($('#y-amt').value));
+    $('#y-sum').textContent=`Total bill ${peso(t)}. ${after>0.005?'Balance after this payment: '+peso(after):after<-0.005?'Excess payment (credit): '+peso(-after):'Fully paid after this payment.'}`};
+  $('#dlgBox').oninput=sum;sum();openDlg();
+}
+async function savePay(id){
+  const b=S.bills.find(x=>x.id===id);if(!b||!db)return;
+  const f={penaltyFixed:r2(num($('#y-pen').value)),recon:r2(num($('#y-rec').value)),amountPaid:r2(num(b.amountPaid)+num($('#y-amt').value)),paidDate:$('#y-date').value||today(),orNo:$('#y-or').value.trim()};
+  try{await db.doc('bills/'+id).update(f);closeDlg();toast('Payment recorded for '+b.unit+'.')}catch(e){toast('Could not save: '+(e&&e.message||e))}
+}
+async function unpay(id){
+  try{await db.doc('bills/'+id).update({amountPaid:0,paidDate:'',orNo:'',penaltyFixed:null});closeDlg();toast('Marked as unpaid.')}catch(e){toast('Could not save: '+(e&&e.message||e))}
+}
+const openDlg=()=>{$('#dlg').hidden=false;setTimeout(()=>$('#dlgBox').querySelector('input,select,button')?.focus(),30)};
+const closeDlg=()=>{$('#dlg').hidden=true};
+
+/* ---- records ---- */
+function recRows(){
+  const m=$('#fMonth').value,s=$('#fStatus').value,q=$('#fText').value.trim().toLowerCase();
+  return S.bills.filter(b=>(!m||b.period===m)&&(!s||(s==='unpaid'?status(b)!=='paid':status(b)===s))&&(!q||(`${b.unit} ${b.owner}`).toLowerCase().includes(q)))
+    .sort((a,b)=>a.period!==b.period?(a.period<b.period?1:-1):num(a.no)-num(b.no));
+}
+function renderRecords(){
+  const fm=$('#fMonth'),cur=fm.value;
+  const ids=[...new Set(S.bills.map(b=>b.period))].sort().reverse();
+  fm.innerHTML='<option value="">All months</option>'+ids.map(id=>`<option value="${esc(id)}"${id===cur?' selected':''}>${esc(mLab(id))}</option>`).join('');
+  const rs=recRows();
+  if(!S.bills.length){$('#recBody').innerHTML='<div class="empty"><h3>No bills yet</h3><p class="mut">Saved readings and bills from Monthly billing show up here.</p></div>';return}
+  $('#recBody').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Month</th><th>NO</th><th>UNIT NO.</th><th>UNIT OWNER</th><th class="n">Present</th><th class="n">Previous</th><th class="n">Total consumption</th><th class="n">Total bill</th><th class="n">Paid</th><th class="n">Balance</th><th>Status</th><th>Date paid · OR</th></tr></thead><tbody>
+  ${rs.map(b=>`<tr><td>${esc(mLab(b.period))}</td><td>${esc(b.no)}</td><td><b>${esc(b.unit)}</b></td><td>${esc(b.owner)}</td><td class="n">${m3(b.present)}</td><td class="n">${m3(b.previous)}</td><td class="n">${m3(b.cons)} m³</td><td class="n">${peso(total(b))}</td><td class="n">${peso(num(b.amountPaid))}</td><td class="n">${peso(bal(b))}</td><td>${stBtn(b)}</td><td class="small">${esc(b.paidDate?fD(b.paidDate):'')}${b.orNo?' · '+esc(b.orNo):''}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="6">${rs.length} record${rs.length===1?'':'s'}</td><td class="n">${m3(rs.reduce((s,b)=>s+num(b.cons),0))} m³</td><td class="n">${peso(rs.reduce((s,b)=>s+total(b),0))}</td><td class="n">${peso(rs.reduce((s,b)=>s+num(b.amountPaid),0))}</td><td class="n">${peso(rs.reduce((s,b)=>s+bal(b),0))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+}
+async function csv(){
+  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const lines=[['Month','NO','UNIT NO.','UNIT OWNER','Present Reading','Previous Reading','Total Consumption','Rate','Water Charge','Admin Fee','Penalty','Reconnection Fee','Total Bill','Amount Paid','Balance','Status','Date Paid','OR No.']];
+  for(const b of recRows())lines.push([mLab(b.period),b.no,b.unit,b.owner,b.present,b.previous,b.cons,b.rate,num(b.principal),num(b.admin),penalty(b),num(b.recon),total(b),num(b.amountPaid),bal(b),stLabel[status(b)],b.paidDate,b.orNo]);
+  await save('water-billing-records-'+today()+'.csv',lines.map(r=>r.map(q).join(',')).join('\n'),'text/csv');
+}
+async function save(filename,text,type){downloadText(filename,text,type);toast('Downloaded '+filename)}
+
+/* ---- tenants ---- */
+function tSum(u){
+  const bs=billsOf(u.id),un=bs.filter(b=>status(b)!=='paid');
+  return {bs,un,out:r2(bs.reduce((s,b)=>s+bal(b),0)),streak:unpaidStreak(u.id)};
+}
+function renderTenants(){
+  const f=$('#tFilter').value;
+  let us=[...S.units].sort((a,b)=>num(a.no)-num(b.no));
+  us=us.filter(u=>f==='inactive'?u.active===false:u.active!==false);
+  if(f==='unpaid')us=us.filter(u=>tSum(u).un.length);
+  if(f==='clear')us=us.filter(u=>!tSum(u).un.length);
+  if(!S.units.length){$('#tenBody').innerHTML='<div class="empty"><h3>No tenants yet</h3><p class="mut">Add each unit with its NO, unit number, owner/tenant name and email.</p></div>';$('#tenDetail').innerHTML='';return}
+  $('#tenBody').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>NO</th><th>UNIT NO.</th><th>UNIT OWNER</th><th>Email</th><th class="n">Unpaid months</th><th class="n">Outstanding</th><th></th></tr></thead><tbody>
+  ${us.map(u=>{const t=tSum(u);return `<tr class="trow${u.id===selT?' row-sel':''}" data-act="seltenant" data-id="${esc(u.id)}"><td>${esc(u.no)}</td><td><b>${esc(u.unit)}</b></td><td>${u.owner?esc(u.owner):'<span class="mut">(vacant)</span>'}</td><td class="small">${esc(u.email)}</td><td class="n">${t.un.length}</td><td class="n" style="${t.out>0.005?'color:var(--red);font-weight:700':''}">${peso(t.out)}</td><td>${t.streak>=2?'<span class="badge">2+ months unpaid · disconnection notice</span>':''}<button class="lnk" data-act="seltenant" data-id="${esc(u.id)}">Records</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mut">No units match this filter.</td></tr>'}
+  </tbody></table></div>`;
+  renderTDetail();
+}
+function renderTDetail(){
+  const u=unit(selT),el=$('#tenDetail');if(!u){el.innerHTML='';return}
+  const t=tSum(u),bs=[...t.bs].reverse();
+  el.innerHTML=`<div class="sec" id="tdet"><div><h2>${esc(u.unit)} · ${esc(u.owner)}</h2><p class="mut small" style="margin:4px 0 0">NO ${esc(u.no)} · ${esc(u.email||'no email')}${u.active===false?' · inactive':''}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="edittenant" data-id="${esc(u.id)}">Edit details</button>${bs.length?`<button class="pri" data-act="soa" data-id="${esc(bs[0].id)}">Latest SOA</button>`:''}</div></div>
+  <div class="figs"><div class="${t.out>0.005?'red':''}"><b>${peso(t.out)}</b><span>Outstanding balance</span></div><div><b>${t.un.length}</b><span>Unpaid bill${t.un.length===1?'':'s'}</span></div><div><b>${peso(t.bs.reduce((s,b)=>s+num(b.amountPaid),0))}</b><span>Total paid to date</span></div><div><b>${m3(t.bs.reduce((s,b)=>s+num(b.cons),0))} m³</b><span>Water used, all months</span></div></div>
+  ${bs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Month</th><th class="n">Present</th><th class="n">Previous</th><th class="n">Consumption</th><th class="n">Total bill</th><th class="n">Paid</th><th class="n">Balance</th><th>Status</th><th>Date paid · OR</th><th></th></tr></thead><tbody>
+  ${bs.map(b=>`<tr><td>${esc(mLab(b.period))}</td><td class="n">${m3(b.present)}</td><td class="n">${m3(b.previous)}</td><td class="n">${m3(b.cons)} m³</td><td class="n">${peso(total(b))}</td><td class="n">${peso(num(b.amountPaid))}</td><td class="n">${peso(bal(b))}</td><td>${stBtn(b)}</td><td class="small">${esc(b.paidDate?fD(b.paidDate):'')}${b.orNo?' · '+esc(b.orNo):''}</td><td><button class="lnk" data-act="soa" data-id="${esc(b.id)}">SOA</button></td></tr>`).join('')}
+  </tbody></table></div>`:'<p class="mut">No bills recorded for this unit yet.</p>'}`;
+}
+function openTenant(id){
+  const u=unit(id)||{no:(Math.max(0,...S.units.map(x=>num(x.no)))+1),unit:'',owner:'',email:'',active:true};
+  $('#dlgBox').innerHTML=`<h3>${id?'Edit unit':'Add tenant / unit'}</h3><div class="grid">
+  <label>NO<input id="u-no" type="number" inputmode="numeric" value="${esc(u.no)}"></label>
+  <label>UNIT NO.<input id="u-unit" value="${esc(u.unit)}" placeholder="e.g. 1C"></label>
+  <label>Unit Owner ID (SOA)<input id="u-oid" value="${esc(u.ownerId??'')}" placeholder="same as NO if blank"></label>
+  <label>SOA no. (last digits)<input id="u-seq" type="number" inputmode="numeric" value="${esc(u.soaSeq??'')}" placeholder="same as NO if blank"></label>
+  <label style="grid-column:1/-1">UNIT OWNER / TENANT<input id="u-owner" value="${esc(u.owner)}" placeholder="SURNAME, FIRST NAME M."></label>
+  <label style="grid-column:1/-1">Email<input id="u-email" type="email" value="${esc(u.email)}"></label>
+  <label style="grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px"><input id="u-act" type="checkbox" style="width:22px;min-height:22px"${u.active!==false?' checked':''}> Active (billed every month)</label></div>
+  <p class="small mut">Turn off Active when a tenant moves out. Their past records stay.</p>
+  <div class="acts">${id&&!billsOf(id).length?`<button class="dang" data-act="deltenant" data-id="${esc(id)}">Delete</button>`:''}<button data-act="close">Cancel</button><button class="pri" data-act="savetenant" data-id="${esc(id||'')}">Save</button></div>`;
+  openDlg();
+}
+async function saveTenant(id){
+  if(!db)return;
+  const d={no:num($('#u-no').value),ownerId:$('#u-oid').value.trim(),soaSeq:$('#u-seq').value.trim(),unit:$('#u-unit').value.trim(),owner:$('#u-owner').value.trim(),email:$('#u-email').value.trim(),active:$('#u-act').checked};
+  if(!d.unit)return toast('Unit no. is required.');
+  try{if(id)await db.doc('units/'+id).set(d);else{const r=await db.collection('units').add(d);selT=r.id}closeDlg();toast('Saved '+d.unit+'.');if(draft&&!dirty)draft=null}
+  catch(e){toast(e&&e.code==='invalid_argument'?'You have view-only access.':'Could not save: '+(e&&e.message||e))}
+}
+async function delTenant(id){try{await db.doc('units/'+id).delete();selT=null;closeDlg();toast('Deleted.')}catch(e){toast('Could not delete.')}}
+
+/* ---- settings ---- */
+const SF=[['name','Building / condominium name'],['company','Developer / company name'],['shortName','Developer short name (used on SOA, e.g. Bigpat)'],['address','Address (shown on SOA)'],['adminFee','Admin fee per bill (₱)','number'],['minM3','Minimum charge (m³)','number'],['penaltyDay','Late penalty per day (₱)','number'],['cutDay','Reading day of month','number'],['billedOffset','Days from reading to billing date','number'],['dueOffset','Days from reading to due date','number'],['bank','Bank name'],['acctName','Account name'],['acctNo','Account no.'],['devEmail','Developer email (send receipts to)'],['pmoEmail','PMO email (cc)'],['preparedBy','Prepared by'],['office','Payment office note']];
+function renderSettings(){
+  if($('#setBody').contains(document.activeElement))return;
+  $('#setBody').innerHTML=`<h2 style="font-size:30px;margin-bottom:14px">Billing settings</h2><div class="panel"><div class="grid">${SF.map(([k,l,t])=>`<label${['address','office','company'].includes(k)?' style="grid-column:1/-1"':''}>${l}<input data-sk="${k}" ${t?'type="number" step="any" inputmode="decimal"':''} value="${esc(C()[k]??'')}"></label>`).join('')}</div><div class="acts"><button class="pri" data-act="savesettings">Save settings</button></div></div>
+  <p class="small mut">Rate per m³ = bulk meter total bill ÷ bulk meter total consumption. Each unit pays its billed m³ × rate (minimum ${m3(C().minM3)} m³; no charge when the reading did not move). If you leave a month's developer consumption blank, the developer is charged the remainder: bulk consumption minus all units' actual meter consumption, as in your workbook.</p><div id="storeBox"></div>`;
+  renderStore();
+}
+async function saveSettings(){
+  const d={...C()};for(const i of document.querySelectorAll('[data-sk]'))d[i.dataset.sk]=i.type==='number'?num(i.value):i.value.trim();
+  try{await db.doc('config/main').set(d);toast('Settings saved.')}catch(e){toast('Could not save settings.')}
+}
+
+/* ---- SOA ---- */
+const LOGO="data:image/png;base64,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";
+const SOA_CSS=`.soa{width:8.5in;min-height:11in;background:#fff;color:#000;font:6.9pt/1.25 Aptos,"Aptos Narrow",Calibri,Carlito,Arial,sans-serif;padding:.78in 0 .5in 1.46in;box-sizing:border-box;position:relative}
+.soa *{box-sizing:border-box}
+.soa table{border-collapse:collapse;table-layout:fixed;font-size:6.9pt;width:auto}
+.soa td,.soa th{border:1px solid #000;padding:0 3px;height:.112in;white-space:nowrap;overflow:hidden;font-weight:400;color:#000;line-height:1.25;vertical-align:middle;text-align:left;font-size:inherit}
+.soa th{text-align:center}
+.soa .hd{text-align:center;width:5.41in;margin-bottom:.14in}
+.soa .hd img{width:.68in;display:block;margin:0 auto .04in}
+.soa .hd div{font-size:6.3pt}
+.soa .info{width:2.51in;border:1.5px solid #000}
+.soa .info td:first-child{width:1.04in;text-align:right;font-weight:700;font-size:6.4pt;letter-spacing:-.15px;padding:0 2px}
+.soa .bp{width:2.51in;border:1.5px solid #000;margin-top:.17in}
+.soa .bp td:first-child{width:1.04in;text-align:right;font-weight:700}
+.soa .bp td:nth-child(2){text-align:right}
+.soa sup{font-size:70%;line-height:0}
+.soa .m td.u{border-left:0;padding-left:1px}.soa .m td.v{border-right:0}
+.soa .sa{width:5.41in;border:2px solid #000;margin-top:.3in}
+.soa .sa .t th{font-size:11.5pt;font-weight:700;height:.2in;border-bottom:2px solid #000}
+.soa .sa .h th{font-weight:700;height:.24in;white-space:normal;line-height:1.15;border-bottom:2px solid #000;text-align:center}
+.soa .sa td.d{text-align:right;padding:0 2px;font-size:6.5pt;letter-spacing:-.1px}
+.soa .a{display:flex;justify-content:space-between;align-items:center;gap:2px}
+.soa .a .z{padding-right:.12in}
+.soa .b{font-weight:700}
+.soa .due td{border:0;height:.3in;font-size:9.5pt;font-weight:700;vertical-align:middle;overflow:visible}
+.soa .ref{width:3.45in;border:1.5px solid #000;margin:.11in 0 0 .52in}
+.soa .ref .t th{font-size:11pt;font-weight:700;height:.2in}
+.soa .ref td.r{text-align:right}
+.soa .notes{margin-top:.27in;line-height:1.55}
+.soa .pay{width:3.45in;border:1.5px solid #000;margin:.2in 0 0 .52in;padding:2px 3px;line-height:1.5}
+.soa .pay b{display:inline-block;white-space:nowrap;margin-right:4px}
+.soa .pay a{color:#2e6f9e}
+.soa .prep{margin:.3in 0 0 .52in;line-height:1.5}
+.soa .line{width:1.25in;border-top:1.2px solid #000;margin-top:.27in;text-align:center;font-weight:700;padding-top:1px}`;
+function soaFor(id){
+  const b=S.bills.find(x=>x.id===id);if(!b)return '';
+  const u=unit(b.unitId)||b,p=per(b.period)||newPeriod(b.period),c=C(),pc=calcP(p);
+  const months=[];for(let i=17;i>=0;i--)months.push(addM(b.period,-i));
+  const mine=billsOf(b.unitId).filter(x=>x.period<=b.period);
+  const earlier=mine.filter(x=>x.period<months[0]&&Math.abs(bal(x))>0.005);
+  const cd=num(c.cutDay)||10;
+  const row=m=>{const x=mine.find(y=>y.period===m),pp=per(m);
+    const from=pp?pp.start:ymd(new Date(+m.slice(0,4),+m.slice(5)-2,cd)),to=pp?pp.end:ymd(new Date(+m.slice(0,4),+m.slice(5)-1,cd));
+    let v=[0,0,0,0,0,0];
+    if(x){const bl=bal(x),paid=num(x.amountPaid);
+      if(bl>0.005)v=[num(x.principal),num(x.admin),penalty(x),num(x.recon),-paid,bl];
+      else if(bl<-0.005)v=[0,0,0,0,bl,bl];}
+    return {from,to,v};};
+  const rs=months.map(row);
+  const eb=r2(earlier.reduce((s,x)=>s+bal(x),0));
+  const due=r2(rs.reduce((s,r)=>s+r.v[5],0)+eb);
+  const soaNo=`SOA-${b.period.slice(5)}${b.period.slice(0,4)}-${String(has(u.soaSeq)?num(u.soaSeq):num(u.no)).padStart(3,'0')}`;
+  soaName=`${soaNo} ${u.unit}.html`.replace(/[^\w .-]/g,'');
+  const A=n=>`<div class="a"><span>₱</span><span${Math.abs(n)<0.005?' class="z"':''}>${Math.abs(n)<0.005?'-':(n<0?'(':'')+money(Math.abs(n))+(n<0?')':'')}</span></div>`;
+  const M3='m<sup>3</sup>';
+  const short=c.shortName||'Developer';
+  const mail=e=>e?`<a href="mailto:${esc(e)}">${esc(e)}</a>`:'';
+  return `<style>${SOA_CSS}</style><div class="soa">
+  <div class="hd">${c.logo===false?'':`<img src="${LOGO}" alt="">`}<div>${esc(c.address)}</div></div>
+  <table class="info"><colgroup><col style="width:1.04in"><col></colgroup>${[['Unit Owner ID',(u.ownerId!==''&&u.ownerId!=null)?u.ownerId:u.no],['Billing Statement No.',soaNo],['Unit No.',u.unit],['Unit Owner/Tenant',u.owner,1],["Unit Owner/Tenant's Email",u.email],['Date of Reading',fD(p.readingDate)],['Date Billed',fD(p.billedDate)]].map(([k,v,bo])=>`<tr><td>${k}</td><td${bo?' class="b"':''}>${esc(v)}</td></tr>`).join('')}</table>
+  <table class="bp m"><colgroup><col style="width:1.04in"><col style="width:.72in"><col></colgroup>
+   <tr><td>Billing Period</td><td style="text-align:center">${esc(fD(p.start))}</td><td style="text-align:center">${esc(fD(p.end))}</td></tr>
+   <tr><td>Present Reading</td><td class="v">${m3(b.present)}</td><td class="u">${M3}</td></tr>
+   <tr><td>Previous Reading</td><td class="v">${m3(b.previous)}</td><td class="u">${M3}</td></tr>
+   <tr><td>Total Consumption</td><td class="v b">${m3(b.cons)}</td><td class="u b">${M3}</td></tr></table>
+  <table class="sa"><colgroup><col style="width:.56in"><col style="width:.56in"><col span="6" style="width:.715in"></colgroup>
+   <tr class="t"><th colspan="8">STATEMENT OF ACCOUNT</th></tr>
+   <tr class="h"><th colspan="2">Month Coverage</th><th>Principal Water Consumption</th><th>Admin Fee</th><th>Penalty</th><th>Reconnection Fee</th><th>Credit Balance (Excess Payment)</th><th>TOTAL</th></tr>
+   ${eb?`<tr><td colspan="2">Earlier balance</td><td>${A(0)}</td><td>${A(0)}</td><td>${A(0)}</td><td>${A(0)}</td><td>${A(0)}</td><td class="b">${A(eb)}</td></tr>`:''}
+   ${rs.map(r=>`<tr><td class="d">${esc(fD(r.from))}</td><td class="d">${esc(fD(r.to))}</td>${r.v.map((n,i)=>`<td${i===5?' class="b"':''}>${A(n)}</td>`).join('')}</tr>`).join('')}
+   <tr class="due"><td colspan="2" style="padding-left:2px">TOTAL AMOUNT DUE</td><td style="padding-left:.12in">₱</td><td colspan="4"></td><td style="text-align:right">${due<0?'('+money(-due)+')':Math.abs(due)<0.005?'-':money(due)}</td></tr></table>
+  <table class="ref"><colgroup><col style="width:1.08in"><col style="width:.82in"><col style="width:.4in"><col style="width:.13in"><col></colgroup>
+   <tr class="t"><th colspan="5">REFERENCE</th></tr>
+   <tr><td colspan="2" class="r b">Bulk Meter Total Bill</td><td colspan="3"><div class="a"><span>₱</span><span>${money(num(p.bulkBill))}</span></div></td></tr>
+   <tr><td rowspan="3" class="b" style="text-align:center;white-space:normal;line-height:1.5">Bulk Meter Total<br>Consumption</td><td class="r">Present Reading</td><td class="r" style="border-right:0">${m3(p.bulkPresent)}</td><td style="border-left:0;padding:0 1px">${M3}</td><td rowspan="2" class="b" style="text-align:center">Rate per cubic meter</td></tr>
+   <tr><td class="r">Previous Reading</td><td class="r" style="border-right:0">${m3(p.bulkPrevious)}</td><td style="border-left:0;padding:0 1px">${M3}</td></tr>
+   <tr><td class="r">Total Consumption</td><td class="r" style="border-right:0">${m3(pc.bulkCons)}</td><td style="border-left:0;padding:0 1px">${M3}</td><td><div class="a"><span>₱</span><span>${money(pc.rate)}</span></div></td></tr></table>
+  <div class="notes"><b>NOTE:</b><br>1. The amount stated in this billing statement must be paid <b>on or before ${esc(fLong(p.dueDate))}</b><br>2. Late payments shall have a penalty of P${esc(m3(c.penaltyDay))} per day from the day after its due date.<br>3. After 2 (two) consecutive months of no payment, the Admin will send a "Notice of Disconnection" and it will be effective immediately.<br>4. Water has a minimum meter price charge (${esc(m3(c.minM3))} cubic meters) whether used or not.<br>5. For computation purposes, the unit owner/tenant is paying only his/her actual water consumption as per reading.<br>6. Please send the proof of payment or official receipt to ${esc(short)} and PMO email addresses below at the soonest possible time.<br>Kindly ensure the document is clear and complete.</div>
+  <div class="pay">For your convenience, payments may be made through online bank transfer using the details below:<br><br>
+   <b style="min-width:.52in">Bank Name:</b> ${esc(c.bank)}<br><b style="min-width:.52in">Account Name:</b> ${esc(c.acctName)}<br><b style="min-width:.52in">Account No.:</b> ${esc(c.acctNo)}<br><br>
+   Send your receipt to and carbon copy (cc) the Property Management Office email:<br>
+   <b style="min-width:.88in">${esc(short)} Email Address:</b> ${mail(c.devEmail)}<br><b style="min-width:.88in">PMO Email Address:</b> ${mail(c.pmoEmail)}</div>
+  <div class="prep">Prepared by:<div class="line">${esc(c.preparedBy)}</div><br>${c.office?'NOTE: '+esc(c.office)+'<br>':''}<b><i>Kindly disregard this statement if payment has already been made. Thank you!</i></b></div>
+  </div>`;
+}
+function openSOA(id){soaHtml=soaFor(id);$('#soaPaper').innerHTML=soaHtml;$('#soa').hidden=false;$('#soaClose').focus()}
+
+/* ---- events ---- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
+  if(a==='pay')return e.stopPropagation(),openPay(id);
+  if(a==='savepay')return savePay(id);
+  if(a==='unpay')return unpay(id);
+  if(a==='close')return closeDlg();
+  if(a==='save')return saveBilling();
+  if(a==='newmonth')return newMonth();
+  if(a==='soa')return e.stopPropagation(),openSOA(id);
+  if(a==='seltenant'){selT=id;renderTenants();$('#tdet')?.scrollIntoView({behavior:'smooth'});return}
+  if(a==='edittenant')return openTenant(id);
+  if(a==='savetenant')return saveTenant(id);
+  if(a==='deltenant')return delTenant(id);
+  if(a==='savesettings')return saveSettings();
+  if(a==='retrysave')return store&&store.flush();
+  if(a==='reconnect')return reconnectFile();
+  if(a==='createfile')return createFile();
+  if(a==='openfile')return openFile();
+  if(a==='confirmopen')return confirmOpen();
+  if(a==='unlink')return unlinkFile();
+  if(a==='backup')return backupDownload();
+  if(a==='confirmrestore')return confirmRestore();
+  if(a==='doimport')return doImport();
+});
+function newMonth(){
+  const ids=S.periods.map(p=>p.id).sort();
+  curPid=ids.length?addM(ids[ids.length-1],1):today().slice(0,7);
+  draft=null;$('#billBody').dataset.pid='';renderBilling();
+}
+$('#btnNew').onclick=()=>{if(dirty&&!confirmLeave())return;newMonth()};
+const confirmLeave=()=>{toast('Save or discard this month first — your changes are still unsaved.');$('#unsaved').innerHTML='Unsaved changes · <button class="lnk" id="discard">Discard</button>';$('#discard').onclick=()=>{dirty=false;draft=null;curPid=S.periods.length?[...S.periods].sort((a,b)=>a.id<b.id?1:-1)[0].id:null;$('#billBody').dataset.pid='';renderBilling()};return false};
+$('#selMonth').onchange=e=>{if(dirty){e.target.value=curPid;return confirmLeave()}curPid=e.target.value;draft=null;$('#billBody').dataset.pid='';renderBilling()};
+$('#billBody').addEventListener('input',e=>{
+  const i=e.target;if(!draft)return;
+  if(i.dataset.pk)draft.p[i.dataset.pk]=i.value;
+  else if(i.dataset.u){(draft.r[i.dataset.u]??={present:'',previous:''})[i.dataset.k]=i.value}
+  else return;
+  dirty=true;patchBilling();
+});
+$('#billBody').addEventListener('change',e=>{if(e.target.dataset.pk==='method'){draft.p.method=e.target.value;dirty=true;patchBilling()}});
+for(const s of ['#fMonth','#fStatus','#fText'])$(s).addEventListener('input',renderRecords);
+$('#tFilter').onchange=renderTenants;
+$('#btnAddT').onclick=()=>openTenant(null);
+$('#btnCsv').onclick=csv;
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+$('#soaClose').onclick=()=>$('#soa').hidden=true;
+$('#soa').addEventListener('click',e=>{if(e.target.id==='soa')$('#soa').hidden=true});
+$('#soaDl').onclick=()=>save(soaName||'SOA.html',`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(soaName.replace('.html',''))}</title><link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:letter;margin:0}body{margin:0;background:#fff}</style></head><body>${soaHtml}<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`,'text/html');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDlg();$('#soa').hidden=true}});
+window.addEventListener('hashchange',()=>{$('#soa').hidden=true;closeDlg();route()});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault()}});
+route();
+
+/* ---- storage: this computer (browser storage + optional data file) ---- */
+let fileHandle=null,fileOk=false,fileName='',needReconnect=false,store=null;
+const FS_OK='showSaveFilePicker' in window;
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('araro-water-billing',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=(mode,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  return {get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
+const payload=docs=>({app:'araro-water-billing',version:1,savedAt:new Date().toISOString(),docs});
+async function writeFile(data){const w=await fileHandle.createWritable();await w.write(JSON.stringify(data));await w.close()}
+async function readFile(h){const f=await h.getFile();const raw=JSON.parse(await f.text());if(!raw||typeof raw.docs!=='object')throw new Error('This is not an Araro Water Billing data file.');return raw}
+function makeStore(docs){
+  const L=[];let timer=null,etimer=null,chain=Promise.resolve();
+  const emit=()=>{clearTimeout(etimer);etimer=setTimeout(()=>{for(const f of [...L])f()},20)};
+  const writeNow=async()=>{const d=payload(docs);await IDB.set('data',d);if(fileHandle&&fileOk)await writeFile(d)};
+  const flush=()=>{saveState='saving';renderStoreLine();chain=chain.then(writeNow).then(()=>{saveState='saved';saveErr='';renderStoreLine()},e=>{saveState='error';saveErr=String(e&&e.message||e);renderStoreLine()});return chain};
+  const persist=()=>{saveState='pending';renderStoreLine();clearTimeout(timer);timer=setTimeout(flush,400)};
+  const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const sn=(p,d)=>({id:p.split('/').pop(),exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}});
+  const sub=f=>{L.push(f);setTimeout(f,0);return()=>{const i=L.indexOf(f);if(i>=0)L.splice(i,1)}};
+  const copy=d=>JSON.parse(JSON.stringify(d));
+  const doc=p=>({id:p.split('/').pop(),path:p,get:async()=>sn(p,docs[p]),
+    set:async d=>{docs[p]=copy(d);emit();persist()},
+    update:async d=>{if(!docs[p])throw {code:'invalid_argument',message:'Record not found'};docs[p]={...docs[p],...copy(d)};emit();persist()},
+    delete:async()=>{delete docs[p];emit();persist()},
+    onSnapshot:n=>sub(()=>n(sn(p,docs[p])))});
+  const collection=c=>({path:c,doc:id=>doc(c+'/'+(id||rid())),add:async d=>{const r=doc(c+'/'+rid());await r.set(d);return r},
+    onSnapshot:n=>sub(()=>n({docs:Object.keys(docs).filter(k=>k.startsWith(c+'/')&&k.split('/').length===2).map(k=>sn(k,docs[k])),metadata:{fromCache:false}}))});
+  return {doc,collection,flush,docs:()=>docs};
+}
+function connect(docs){
+  for(const u of unsubs)try{u()}catch(e){}
+  unsubs=[];S.got.clear();store=makeStore(docs);db=store;draft=null;dirty=false;curPid=null;
+  const note=$('#loadnote');note.hidden=true;
+  const done=k=>{S.got.add(k)};
+  const rerender=()=>{if(draft&&!dirty)draft=null;render()};
+  unsubs.push(db.doc('config/main').onSnapshot(s=>{S.cfg={...DEF,...(s.exists?s.data():{})};done('c');rerender()}));
+  unsubs.push(db.collection('units').onSnapshot(s=>{S.units=s.docs.map(d=>({id:d.id,...d.data()}));done('u');rerender()}));
+  unsubs.push(db.collection('periods').onSnapshot(s=>{S.periods=s.docs.map(d=>({id:d.id,...d.data()}));done('p');rerender()}));
+  unsubs.push(db.collection('bills').onSnapshot(s=>{S.bills=s.docs.map(d=>({id:d.id,...d.data()}));done('b');rerender()}));
+  renderStoreLine();renderStore();
+}
+async function startup(){
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  let saved=null;try{saved=await IDB.get('data')}catch(e){}
+  let docs=saved&&saved.docs?saved.docs:{'config/main':{...DEF}};
+  try{fileHandle=await IDB.get('handle')||null}catch(e){fileHandle=null}
+  if(fileHandle){
+    fileName=fileHandle.name;
+    try{
+      if(await fileHandle.queryPermission({mode:'readwrite'})==='granted'){
+        fileOk=true;const raw=await readFile(fileHandle);
+        if(!saved||raw.savedAt>saved.savedAt)docs=raw.docs;
+      }else needReconnect=true;
+    }catch(e){needReconnect=true}
+  }
+  connect(docs);
+  if(!saved)store.flush();
+}
+async function reconnectFile(){
+  try{
+    if(await fileHandle.requestPermission({mode:'readwrite'})!=='granted')return toast('The app needs permission to save to your data file.');
+    fileOk=true;needReconnect=false;
+    const raw=await readFile(fileHandle),local=await IDB.get('data');
+    if(!local||raw.savedAt>local.savedAt)connect(raw.docs);else await store.flush();
+    toast('Connected to '+fileHandle.name+'.');renderStoreLine();renderStore();
+  }catch(e){toast('Could not open the data file: '+(e&&e.message||e))}
+}
+async function createFile(){
+  try{
+    const h=await showSaveFilePicker({suggestedName:'araro-water-billing-data.json',types:[{description:'Water billing data',accept:{'application/json':['.json']}}]});
+    fileHandle=h;fileOk=true;fileName=h.name;needReconnect=false;await IDB.set('handle',h);await store.flush();
+    toast('Records now save to '+h.name+'.');renderStoreLine();renderStore();
+  }catch(e){if(e&&e.name!=='AbortError')toast('Could not create the file: '+(e.message||e))}
+}
+let pendingOpen=null;
+async function openFile(){
+  try{
+    const [h]=await showOpenFilePicker({types:[{description:'Water billing data',accept:{'application/json':['.json']}}]});
+    const raw=await readFile(h);pendingOpen={h,raw};
+    const n=Object.keys(raw.docs).filter(k=>k.startsWith('bills/')).length;
+    $('#dlgBox').innerHTML=`<h3>Open this data file?</h3><p><b>${esc(h.name)}</b> has ${n} bill records, last saved ${esc(new Date(raw.savedAt).toLocaleString())}.</p><p class="mut">The records now in the app will be replaced by the ones in this file. Download a backup first if you want to keep them.</p><div class="acts"><button data-act="close">Cancel</button><button class="pri" data-act="confirmopen">Open this file</button></div>`;openDlg();
+  }catch(e){if(e&&e.name!=='AbortError')toast('Could not open the file: '+(e.message||e))}
+}
+async function confirmOpen(){
+  if(!pendingOpen)return;const{h,raw}=pendingOpen;pendingOpen=null;closeDlg();
+  fileHandle=h;fileOk=(await h.requestPermission({mode:'readwrite'}))==='granted';fileName=h.name;needReconnect=!fileOk;await IDB.set('handle',h);
+  await IDB.set('data',raw);connect(raw.docs);toast('Opened '+h.name+'.');
+}
+async function unlinkFile(){fileHandle=null;fileOk=false;fileName='';needReconnect=false;await IDB.del('handle');toast('Data file unlinked. Records are still saved in this app.');renderStoreLine();renderStore()}
+function downloadText(filename,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+function backupDownload(){downloadText(`araro-water-billing-backup-${today()}.json`,JSON.stringify(payload(store.docs())),'application/json');toast('Backup downloaded.')}
+async function restoreBackup(file){
+  try{const raw=JSON.parse(await file.text());if(!raw||typeof raw.docs!=='object')throw new Error('Not a backup file');pendingRestore=raw;
+    const n=Object.keys(raw.docs).filter(k=>k.startsWith('bills/')).length;
+    $('#dlgBox').innerHTML=`<h3>Restore this backup?</h3><p>${n} bill records, saved ${esc(new Date(raw.savedAt).toLocaleString())}.</p><p class="mut">The records now in the app will be replaced.</p><div class="acts"><button data-act="close">Cancel</button><button class="pri" data-act="confirmrestore">Restore</button></div>`;openDlg();
+  }catch(e){toast('Could not read that file: '+(e.message||e))}
+}
+let pendingRestore=null;
+function confirmRestore(){if(!pendingRestore)return;const raw=pendingRestore;pendingRestore=null;closeDlg();connect(raw.docs);store.flush();toast('Backup restored.')}
+function renderStoreLine(){
+  const el=$('#storeLine');if(!el)return;
+  if(saveState==='error'){el.innerHTML=`<span style="color:#ffd2cc;font-weight:600">Not saved: ${esc(saveErr)}</span> <button class="lnk" style="color:#fff" data-act="retrysave">Try again</button>`;return}
+  const s=saveState==='saving'||saveState==='pending'?' · saving…':'';
+  if(fileHandle&&fileOk)el.textContent=`Saved on this computer · ${fileName}${s}`;
+  else if(fileHandle&&needReconnect)el.innerHTML=`Saved in this app · <button class="lnk" style="color:#fff;padding:0;min-height:0" data-act="reconnect">Reconnect ${esc(fileName)}</button>`;
+  else el.textContent=`Saved in this app on this computer${s}`;
+}
+function renderStore(){
+  const box=$('#storeBox');if(!box)return;
+  let h=`<h2 style="font-size:30px;margin:28px 0 14px">Where records are kept</h2><div class="panel">`;
+  if(fileHandle){
+    h+=`<p style="margin-top:0">Every change saves inside this app <b>and</b> to your data file <b>${esc(fileName)}</b>${needReconnect?' — <span style="color:var(--red)">not connected right now</span>':''}.</p><div class="acts" style="justify-content:flex-start">${needReconnect?'<button class="pri" data-act="reconnect">Reconnect data file</button>':''}<button data-act="openfile">Open a different data file</button><button data-act="unlink">Unlink data file</button></div>`;
+  }else if(FS_OK){
+    h+=`<p style="margin-top:0">Records are saved inside this app on this computer. Also save them to a <b>data file</b> you choose, for example in Documents or a Google Drive folder. That way you can see the file, back it up, and open it on another computer.</p><div class="acts" style="justify-content:flex-start"><button class="pri" data-act="createfile">Create data file</button><button data-act="openfile">Open existing data file</button></div>`;
+  }else{
+    h+=`<p style="margin-top:0">Records are saved inside this app on this computer. This browser can't save to a data file; use Chrome or Edge for that. Download a backup regularly.</p>`;
+  }
+  h+=`<div class="acts" style="justify-content:flex-start;border-top:1px solid var(--line);padding-top:14px"><button data-act="backup">Download backup</button><label class="btnlike">Restore from backup<input type="file" id="restoreIn" accept=".json,application/json" hidden></label><label class="btnlike">Import Excel workbook<input type="file" id="xlsxIn2" accept=".xlsx,.xls" hidden></label></div></div>`;
+  box.innerHTML=h;
+}
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if((t.id==='xlsxIn'||t.id==='xlsxIn2')&&t.files[0]){importXlsx(t.files[0]);t.value=''}
+  if(t.id==='restoreIn'&&t.files[0]){restoreBackup(t.files[0]);t.value=''}
+});
+$('#soaPrint').onclick=()=>{document.body.classList.add('printing-soa');window.print()};
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing-soa'));
+window.addEventListener('pagehide',()=>{if(saveState==='pending'&&store)store.flush()});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+startup();
+}
+</script>
+</body>
+</html>
